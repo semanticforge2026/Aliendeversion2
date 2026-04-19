@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "lenis/dist/lenis.css";
 
 @theme {
   /* =========================================================================
@@ -40,8 +41,23 @@
    * Keep shadows warm and subtle. Never cool grey or black.
    * =========================================================================
    */
-  --shadow-premium:       0 4px 24px -4px rgba(139, 107, 67, 0.08);
-  --shadow-premium-hover: 0 8px 32px -4px rgba(139, 107, 67, 0.14);
+  /* Softer lift + thin top highlight — reads “glass” without heavy chrome */
+  --shadow-premium:
+    0 1px 0 0 rgba(255, 253, 248, 0.72) inset,
+    0 4px 28px -6px rgba(139, 107, 67, 0.085);
+  --shadow-premium-hover:
+    0 1px 0 0 rgba(255, 253, 248, 0.82) inset,
+    0 14px 42px -12px rgba(139, 107, 67, 0.13);
+
+  /* Ambient glow palette — ivory / champagne only (same hue family as accent-wash) */
+  --ambient-sheen-a: rgba(249, 241, 229, 0.42);
+  --ambient-sheen-b: rgba(241, 230, 213, 0.38);
+  --ambient-sheen-c: rgba(233, 226, 216, 0.28);
+
+  /* Editorial tracking — negative for display / headings */
+  --tracking-display: -0.038em;
+  --tracking-heading: -0.028em;
+  --tracking-title:   -0.022em;
 }
 
 /* =============================================================================
@@ -54,12 +70,19 @@ body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
 /* Consistent scrollbar — prevents layout shift on Windows */
 html {
   scrollbar-gutter: stable;
 }
+
+/*
+ * Lenis handles smoothing when SmoothScrollProvider mounts.
+ * Avoid CSS scroll-smooth on <html> — it fights programmatic scroll + Lenis.
+ * Reduced-motion users never get Lenis; native instant scroll applies.
+ */
 
 /* Global focus-visible ring — always accent-colored, never the browser default */
 :focus-visible {
@@ -114,36 +137,111 @@ html {
     @apply mx-auto w-full max-w-[760px];
   }
   .section-padding {
-    @apply py-20 md:py-28 lg:py-32;
+    @apply py-24 md:py-32 lg:py-[8.75rem];
   }
   .section-padding-sm {
-    @apply py-12 md:py-16;
+    @apply py-16 md:py-20;
   }
 
   /* ---------------------------------------------------------------------------
    * Typography
    * ---------------------------------------------------------------------------
-   * Use heading-1 only once per page (on the h1). Use heading-2 for sections.
-   * Do not change font sizes inline — add a new scale token here instead.
-   * body-large: Introductory/lead copy. body-base: Body paragraphs.
+   * Editorial rhythm: tighter tracking on headings, generous body leading.
+   * heading-1 — once per page (hero). heading-2 — section titles.
    */
   .heading-1 {
-    @apply font-heading text-[2.5rem] leading-[1.1] md:text-[4rem] lg:text-[5rem] font-light tracking-tight text-text-primary;
+    @apply font-heading font-light text-text-primary;
+    letter-spacing: var(--tracking-display);
+    font-size: clamp(2.375rem, 4vw + 1.15rem, 5rem);
+    line-height: 1.03;
   }
   .heading-2 {
-    @apply font-heading text-3xl leading-tight md:text-4xl lg:text-5xl font-light tracking-tight text-text-primary;
+    @apply font-heading font-light text-text-primary;
+    letter-spacing: var(--tracking-heading);
+    font-size: clamp(1.875rem, 2.2vw + 1.35rem, 3.25rem);
+    line-height: 1.12;
   }
   .heading-3 {
-    @apply font-heading text-xl leading-snug md:text-2xl font-semibold tracking-tight text-text-primary;
+    @apply font-heading font-semibold text-text-primary;
+    letter-spacing: var(--tracking-title);
+    font-size: clamp(1.125rem, 0.6vw + 1rem, 1.5rem);
+    line-height: 1.28;
+  }
+  .heading-card-title {
+    @apply font-heading font-semibold text-text-primary;
+    letter-spacing: var(--tracking-title);
+    font-size: clamp(1.0625rem, 0.35vw + 1rem, 1.25rem);
+    line-height: 1.35;
+  }
+  .heading-panel {
+    @apply font-heading font-semibold text-text-primary;
+    letter-spacing: var(--tracking-heading);
+    font-size: clamp(1.5rem, 1vw + 1.1rem, 2rem);
+    line-height: 1.15;
   }
   .body-large {
-    @apply font-sans text-lg md:text-xl font-light text-text-secondary leading-[1.75];
+    @apply font-sans font-light text-text-secondary;
+    font-size: clamp(1.0625rem, 0.45vw + 0.95rem, 1.1875rem);
+    line-height: 1.72;
   }
   .body-base {
-    @apply font-sans text-base font-normal text-text-secondary leading-[1.75];
+    @apply font-sans font-normal text-text-secondary leading-[1.72];
   }
   .label-overline {
-    @apply font-sans text-[0.6875rem] font-semibold uppercase tracking-[0.12em] text-text-muted;
+    @apply font-sans text-[0.6875rem] font-semibold uppercase text-text-muted;
+    letter-spacing: 0.14em;
+  }
+
+  /* ---------------------------------------------------------------------------
+   * Ambient glow — radial washes behind glass cards / hero panels only.
+   * Low opacity + isolation; no full-bleed page VFX.
+   * --------------------------------------------------------------------------- */
+  .surface-ambient {
+    position: relative;
+    isolation: isolate;
+  }
+  .surface-ambient::before {
+    content: "";
+    position: absolute;
+    inset: -12% -8% -8% -8%;
+    z-index: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    background:
+      radial-gradient(ellipse 75% 70% at 12% 8%, var(--ambient-sheen-a) 0%, transparent 55%),
+      radial-gradient(ellipse 60% 50% at 88% 96%, var(--ambient-sheen-b) 0%, transparent 50%);
+    opacity: 0.7;
+    filter: blur(32px);
+  }
+  .surface-ambient > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .section-ambient {
+    position: relative;
+    isolation: isolate;
+  }
+  .section-ambient::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 0;
+    z-index: 0;
+    width: min(80rem, 100%);
+    height: min(32rem, 70vh);
+    transform: translate(-50%, -35%);
+    pointer-events: none;
+    background: radial-gradient(
+      ellipse 65% 55% at 50% 40%,
+      var(--ambient-sheen-c) 0%,
+      transparent 65%
+    );
+    opacity: 0.75;
+  }
+  .section-ambient > * {
+    position: relative;
+    z-index: 1;
   }
 
   /* ---------------------------------------------------------------------------
@@ -160,7 +258,7 @@ html {
    */
   .btn-primary {
     @apply inline-flex items-center justify-center gap-2 rounded-pill bg-text-primary px-7 py-3 text-sm font-medium text-white
-           transition-[background-color,transform,box-shadow] duration-200
+           transition-[background-color,transform,box-shadow] duration-300 ease-out
            hover:bg-text-secondary hover:-translate-y-px
            active:translate-y-0 active:scale-[0.98]
            focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background
@@ -168,15 +266,15 @@ html {
   }
   .btn-secondary {
     @apply inline-flex items-center justify-center gap-2 rounded-pill border border-border-strong bg-surface px-7 py-3 text-sm font-medium text-text-primary shadow-premium
-           transition-[background-color,border-color,transform,box-shadow] duration-200
-           hover:border-text-muted hover:bg-surface-elevated hover:-translate-y-px hover:shadow-premium-hover
+           transition-[background-color,border-color,transform,box-shadow] duration-300 ease-out
+           hover:border-text-muted/80 hover:bg-surface-elevated hover:-translate-y-px hover:shadow-premium-hover
            active:translate-y-0 active:scale-[0.98]
            focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background
            disabled:pointer-events-none disabled:opacity-40;
   }
   .btn-accent {
     @apply inline-flex items-center justify-center gap-2 rounded-pill bg-accent px-7 py-3 text-sm font-medium text-white shadow-premium
-           transition-[background-color,transform,box-shadow] duration-200
+           transition-[background-color,transform,box-shadow] duration-300 ease-out
            hover:bg-accent-hover hover:-translate-y-px hover:shadow-premium-hover
            active:translate-y-0 active:scale-[0.98]
            focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background
@@ -191,9 +289,9 @@ html {
    * Never use drop shadows on hover that expand outward aggressively.
    */
   .card-premium {
-    @apply rounded-card border border-border-subtle bg-surface-elevated p-8 shadow-premium
-           transition-[transform,box-shadow,border-color] duration-300
-           hover:-translate-y-1 hover:shadow-premium-hover;
+    @apply rounded-card border border-border-subtle/90 bg-surface-elevated p-8 shadow-premium
+           transition-[transform,box-shadow,border-color] duration-300 ease-out
+           hover:-translate-y-[3px] hover:border-border-strong/80 hover:shadow-premium-hover;
   }
 
   /* ---------------------------------------------------------------------------
@@ -218,6 +316,26 @@ html {
   to   { opacity: 1; transform: translateY(0);    }
 }
 
+/* Integrations marquee — duplicated track; translate -50% loops seamlessly */
+@keyframes marquee-scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@layer utilities {
+  .animate-marquee-scroll {
+    animation-name: marquee-scroll;
+    animation-duration: var(--marquee-duration, 42s);
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+  }
+
+  .marquee-root:hover .marquee-track,
+  .marquee-root:focus-within .marquee-track {
+    animation-play-state: paused;
+  }
+}
+
 /* =============================================================================
  * Reduced Motion
  *
@@ -237,5 +355,11 @@ html {
     opacity: 1;
     transform: none;
     animation: none;
+  }
+  /* Ambient glows: keep wash, drop heavy blur for vestibular / performance comfort */
+  .surface-ambient::before,
+  .section-ambient::before {
+    filter: none;
+    opacity: 0.5;
   }
 }

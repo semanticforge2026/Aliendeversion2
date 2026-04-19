@@ -33,9 +33,9 @@ export function CaseStudyCard({
   return (
     <article
       className={cn(
-        "group flex flex-col justify-between overflow-hidden rounded-card border border-border-subtle bg-surface-elevated",
-        "transition-[transform,box-shadow,border-color] duration-300",
-        "hover:-translate-y-1 hover:border-border-strong hover:shadow-premium-hover",
+        "group flex flex-col justify-between overflow-hidden rounded-card border border-border-subtle/90 bg-surface-elevated",
+        "transition-[transform,box-shadow,border-color] duration-300 ease-out",
+        "hover:-translate-y-[3px] hover:border-border-strong hover:shadow-premium-hover",
         "min-h-[280px]",
         className
       )}
@@ -46,7 +46,7 @@ export function CaseStudyCard({
         <p className="label-overline mb-5">{client}</p>
 
         {/* Title */}
-        <h3 className="font-heading text-xl md:text-2xl font-semibold tracking-tight text-text-primary leading-snug mb-auto max-w-xl text-balance transition-colors duration-150 group-hover:text-accent-deep">
+        <h3 className="font-heading text-xl font-semibold text-text-primary md:text-2xl leading-snug mb-auto max-w-xl text-balance transition-colors duration-300 ease-out [letter-spacing:var(--tracking-title)] group-hover:text-accent-deep">
           {title}
         </h3>
       </div>

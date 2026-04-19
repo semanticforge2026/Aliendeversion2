@@ -15,7 +15,7 @@ export function ContactForm() {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-24 mt-12">
       {/* Form Side */}
-      <div className="card-premium h-fit shadow-none bg-surface border-border-strong">
+      <div className="card-premium surface-ambient h-fit border-border-strong bg-surface shadow-none">
         <form className="flex flex-col gap-6" onSubmit={(e) => e.preventDefault()}>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             <div>

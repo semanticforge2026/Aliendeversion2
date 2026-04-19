@@ -1,6 +1,7 @@
 import { Inter, Manrope } from "next/font/google";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
+import { SmoothScrollProvider } from "@/components/providers/smooth-scroll-provider";
 import { OrganizationSchema, WebSiteSchema } from "@/components/seo/schema";
 import { constructMetadata, DEFAULT_TITLE, TITLE_TEMPLATE } from "@/lib/seo";
 import "./globals.css";
@@ -42,7 +43,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${manrope.variable} h-full scroll-smooth antialiased`}>
+    <html lang="en" className={`${inter.variable} ${manrope.variable} h-full antialiased`}>
       <head>
         {/*
           Global JSON-LD schemas — mounted once here so they appear on every page.
@@ -53,16 +54,19 @@ export default function RootLayout({
         <WebSiteSchema />
       </head>
       <body className="min-h-full flex flex-col bg-background text-text-primary selection:bg-accent-wash selection:text-accent-deep">
-        <Header />
-        {/*
-          id="main-content" is the skip-link target from the Header.
-          tabIndex={-1} allows programmatic focus from the skip link without
-          making the element part of the natural tab order.
-        */}
-        <main id="main-content" tabIndex={-1} className="flex-1 flex flex-col w-full outline-none">
-          {children}
-        </main>
-        <Footer />
+        <SmoothScrollProvider>
+          <Header />
+          {/*
+            id="main-content" is the skip-link target from the Header.
+            tabIndex={-1} allows programmatic focus from the skip link without
+            making the element part of the natural tab order.
+            Smooth scroll (Lenis) is disabled when prefers-reduced-motion is set.
+          */}
+          <main id="main-content" tabIndex={-1} className="flex-1 flex flex-col w-full outline-none">
+            {children}
+          </main>
+          <Footer />
+        </SmoothScrollProvider>
       </body>
     </html>
   );

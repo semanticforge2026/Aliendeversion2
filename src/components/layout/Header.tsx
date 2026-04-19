@@ -1,78 +1,99 @@
 "use client";
 
 /**
- * Header — Sticky Navigation
- *
- * DESIGN GUARDRAILS:
- *   - Height is fixed at h-16 (64px). Do NOT increase this.
- *   - The mobile menu is a full-screen overlay; it does not push content down.
- *   - Active nav links receive aria-current="page" via the usePathname hook.
- *   - The "Get Started" CTA always uses btn-primary — do not make it text-only.
+ * Header — Sticky navigation with scroll-compressed chrome and elevated primary CTA.
  *
  * ACCESSIBILITY:
  *   - <nav> has aria-label="Main navigation"
  *   - Mobile toggle uses aria-expanded + aria-controls
- *   - Mobile menu traps focus when open (via dialog role could be added later)
- *   - All interactive elements are keyboard-focusable
+ *   - Scroll state is decorative; landmarks and links remain semantic
  */
 
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
+import { motion, useMotionValueEvent, useScroll } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { siteConfig } from "@/data/config";
+import { PrimaryLink } from "@/components/ui/primary-link";
 
 const NAV_LINKS = [
-  { href: "/services",     label: "Services"     },
-  { href: "/marketplace",  label: "Marketplace"  },
+  { href: "/services", label: "Services" },
+  { href: "/marketplace", label: "Marketplace" },
   { href: "/case-studies", label: "Case Studies" },
   { href: "/solutions/logistics", label: "Solutions" },
-  { href: "/about",        label: "About"        },
+  { href: "/about", label: "About" },
 ] as const;
+
+const SCROLL_COMPRESS_AT = 40;
 
 export function Header() {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = React.useState(false);
+  const [isScrolled, setIsScrolled] = React.useState(false);
+  const { scrollY } = useScroll();
 
-  // Close mobile menu on route change
+  useMotionValueEvent(scrollY, "change", (y) => {
+    setIsScrolled(y > SCROLL_COMPRESS_AT);
+  });
+
   React.useEffect(() => {
-    setMobileOpen(false);
+    queueMicrotask(() => setMobileOpen(false));
   }, [pathname]);
 
-  // Prevent body scroll when mobile menu is open
   React.useEffect(() => {
     document.body.style.overflow = mobileOpen ? "hidden" : "";
-    return () => { document.body.style.overflow = ""; };
+    return () => {
+      document.body.style.overflow = "";
+    };
   }, [mobileOpen]);
 
   return (
     <>
-      {/* Skip-to-content — first focusable element on the page */}
       <a href="#main-content" className="skip-link">
         Skip to content
       </a>
 
-      <header
-        className="sticky top-0 z-50 w-full border-b border-border-subtle bg-surface/90 backdrop-blur-md"
+      <motion.header
+        initial={false}
+        animate={{
+          boxShadow: isScrolled
+            ? "0 12px 40px -24px rgba(139, 107, 67, 0.15), inset 0 1px 0 rgba(255,255,255,0.65)"
+            : "0 0 0 rgba(0,0,0,0)",
+        }}
+        transition={{ duration: 0.38, ease: [0.16, 1, 0.3, 1] }}
+        className={cn(
+          "sticky top-0 z-50 w-full border-b backdrop-blur-xl transition-[border-color,background-color] duration-300 ease-out",
+          isScrolled
+            ? "border-border-subtle bg-surface/93"
+            : "border-transparent bg-surface/70"
+        )}
         role="banner"
       >
-        <div className="container-premium flex h-16 items-center justify-between">
-
-          {/* Brand Wordmark */}
+        <motion.div
+          className="container-premium flex items-center justify-between gap-4"
+          initial={false}
+          animate={{
+            paddingTop: isScrolled ? 10 : 20,
+            paddingBottom: isScrolled ? 10 : 20,
+          }}
+          transition={{ duration: 0.36, ease: [0.16, 1, 0.3, 1] }}
+        >
           <Link
             href="/"
-            className="font-heading text-xl font-semibold tracking-tight text-text-primary transition-opacity hover:opacity-75 focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
+            className={cn(
+              "font-heading font-semibold tracking-tight text-text-primary transition-opacity hover:opacity-75 focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2",
+              isScrolled ? "text-lg" : "text-xl"
+            )}
             aria-label={`${siteConfig.name} — Home`}
           >
-            {siteConfig.name}<span className="text-accent">.</span>
+            {siteConfig.name}
+            <span className="text-accent">.</span>
           </Link>
 
-          {/* Desktop Navigation */}
-          <nav aria-label="Main navigation" className="hidden md:flex items-center gap-7">
+          <nav aria-label="Main navigation" className="hidden md:flex items-center gap-7 lg:gap-8">
             {NAV_LINKS.map(({ href, label }) => {
-              // Match active state — startsWith for sub-routes
-              // Using a simple startsWith check to avoid type overlap issues with "as const"
               const isActive = pathname.startsWith(href);
               return (
                 <Link
@@ -92,14 +113,21 @@ export function Header() {
             })}
           </nav>
 
-          {/* Desktop CTA */}
-          <div className="hidden md:flex items-center gap-4">
-            <Link href="/contact" className="btn-primary text-sm py-2.5 px-6">
+          <div className="hidden md:flex items-center">
+            <PrimaryLink
+              href="/contact"
+              magnetic
+              className={cn(
+                "transition-[padding,font-size,box-shadow,border-color] duration-300 ease-out",
+                isScrolled
+                  ? "px-5 py-2 text-xs font-semibold tracking-wide shadow-[0_10px_28px_-8px_rgba(139,107,67,0.4)] ring-1 ring-accent/35"
+                  : "px-6 py-2.5 text-sm font-medium"
+              )}
+            >
               Get Started
-            </Link>
+            </PrimaryLink>
           </div>
 
-          {/* Mobile Menu Toggle */}
           <button
             type="button"
             className="md:hidden flex items-center justify-center rounded-md p-2 text-text-secondary transition-colors hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
@@ -114,31 +142,29 @@ export function Header() {
               <Menu className="h-5 w-5" aria-hidden="true" />
             )}
           </button>
-        </div>
-      </header>
+        </motion.div>
+      </motion.header>
 
-      {/* Mobile Navigation Overlay */}
       {mobileOpen && (
         <div
           id="mobile-nav"
           role="dialog"
           aria-modal="true"
           aria-label="Mobile navigation"
-          className="fixed inset-0 z-40 flex flex-col bg-surface pt-16 md:hidden"
+          className="fixed inset-0 z-40 flex flex-col bg-surface pt-[5.25rem] md:hidden"
         >
-          {/* Backdrop (click to close) */}
           <div
             className="absolute inset-0 bg-background/50 backdrop-blur-sm"
             aria-hidden="true"
             onClick={() => setMobileOpen(false)}
           />
 
-          {/* Menu content */}
           <nav
             aria-label="Mobile main navigation"
-            className="relative z-10 flex flex-col px-5 pt-8 pb-12 h-full bg-surface border-t border-border-subtle overflow-auto"
+            data-lenis-prevent
+            className="relative z-10 flex h-full flex-col overflow-auto border-t border-border-subtle bg-surface px-5 pb-12 pt-8"
           >
-            <ul className="space-y-1 flex-1">
+            <ul className="flex-1 space-y-1">
               {NAV_LINKS.map(({ href, label }) => {
                 const isActive = pathname.startsWith(href);
                 return (
@@ -160,14 +186,14 @@ export function Header() {
               })}
             </ul>
 
-            {/* Mobile CTA */}
-            <div className="pt-6 border-t border-border-subtle">
-              <Link
+            <div className="border-t border-border-subtle pt-6">
+              <PrimaryLink
                 href="/contact"
-                className="btn-primary w-full justify-center py-4"
+                magnetic
+                className="w-full justify-center py-4 text-base font-medium"
               >
                 Book Consultation
-              </Link>
+              </PrimaryLink>
             </div>
           </nav>
         </div>

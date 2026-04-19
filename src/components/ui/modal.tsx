@@ -43,11 +43,12 @@ export function Modal({ isOpen, onClose, title, children }: ModalProps) {
           />
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 pointer-events-none">
             <motion.div
+              data-lenis-prevent
               initial={{ opacity: 0, scale: 0.96, y: 16 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.96, y: 16 }}
               transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-              className="pointer-events-auto relative w-full max-w-lg overflow-hidden rounded-card border border-border-strong bg-surface-elevated p-8 shadow-premium-hover focus:outline-none"
+              className="pointer-events-auto relative w-full max-w-lg max-h-[min(90dvh,48rem)] overflow-y-auto overscroll-contain rounded-card border border-border-strong bg-surface-elevated p-8 shadow-premium-hover focus:outline-none"
               role="dialog"
               aria-modal="true"
               tabIndex={-1}

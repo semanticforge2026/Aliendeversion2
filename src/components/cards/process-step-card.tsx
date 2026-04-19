@@ -34,7 +34,7 @@ export function ProcessStepCard({
       <div className="label-overline mb-5 text-accent">
         {step}
       </div>
-      <h3 className="heading-3 mb-4 text-xl">
+      <h3 className="heading-3 mb-4">
         {title}
       </h3>
       <p className="body-base">

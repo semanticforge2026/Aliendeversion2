@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { homeMetadata } from "@/lib/metadata";
 import { FAQPageSchema } from "@/components/seo/schema";
-import { PrimaryButton, SecondaryButton } from "@/components/ui/button";
+import { SecondaryButton } from "@/components/ui/button";
+import { PrimaryLink } from "@/components/ui/primary-link";
 import { SectionReveal } from "@/components/sections/section-reveal";
 import { SectionHeading } from "@/components/sections/section-heading";
 import { StatCard } from "@/components/cards/stat-card";
@@ -12,10 +13,10 @@ import { ProcessStepCard } from "@/components/cards/process-step-card";
 import { TestimonialCard } from "@/components/cards/testimonial-card";
 import { FAQAccordion } from "@/components/sections/faq-accordion";
 import { TrustBar } from "@/components/sections/trust-bar";
-import { Badge } from "@/components/ui/badge";
+import { IntegrationsMarqueeStrip } from "@/components/sections/integrations-marquee-strip";
+import { AutomationSavingsCalculator } from "@/components/sections/automation-savings-calculator";
+import { SiteImage } from "@/components/ui/site-image";
 import { Briefcase, Boxes, ShieldAlert, Cpu } from "lucide-react";
-import { cn } from "@/lib/utils";
-
 export const metadata = homeMetadata;
 
 const faqItems = [
@@ -42,19 +43,19 @@ export default function HomePage() {
       <section className="relative overflow-hidden pt-12 lg:pt-20 pb-16 lg:pb-32">
         <div className="container-premium grid grid-cols-1 gap-16 lg:grid-cols-2 lg:gap-24 items-center">
           <SectionReveal className="flex flex-col items-start text-left max-w-2xl">
-            <Badge variant="subtle" className="mb-8 px-4 py-1.5 bg-accent-wash text-accent-deep border-accent/20">
+            <span className="mb-8 px-4 py-1.5 bg-accent-wash text-accent inline-block rounded-full border">
               Executive AI Infrastructure
-            </Badge>
-            <h1 className="heading-1 mb-8 leading-[1.05]">
+            </span>
+            <h1 className="heading-1 mb-8">
               Deterministic automation for the modern <span className="font-semibold text-text-muted">enterprise.</span>
             </h1>
             <p className="body-large mb-12 text-balance lg:pr-12">
               Aliende architects precision AI systems and high-throughput workflows, removing operational drag and scaling output without expanding headcount.
             </p>
             <div className="flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto">
-              <Link href="/contact" className="w-full sm:w-auto">
-                <PrimaryButton className="w-full sm:px-8">Book Consultation</PrimaryButton>
-              </Link>
+              <PrimaryLink href="/contact" className="w-full sm:w-auto sm:px-8">
+                Book Consultation
+              </PrimaryLink>
               <Link href="/services" className="w-full sm:w-auto">
                 <SecondaryButton className="w-full sm:px-8">Explore Platform</SecondaryButton>
               </Link>
@@ -63,15 +64,16 @@ export default function HomePage() {
 
           <SectionReveal
             delay={0.2}
-            className="relative aspect-[4/3] w-full rounded-card bg-surface-elevated border border-border-subtle shadow-premium overflow-hidden flex items-center justify-center p-1"
+            className="surface-ambient relative aspect-[4/3] w-full rounded-card border border-border-subtle/90 bg-surface-elevated shadow-premium overflow-hidden"
           >
-            <div className="w-full h-full rounded-[12px] border border-dashed border-border-strong bg-background flex flex-col items-center justify-center text-text-muted text-sm relative">
-              <div className="absolute inset-0 bg-gradient-to-br from-surface to-background opacity-50" />
-              <Cpu className="w-12 h-12 mb-4 opacity-50" />
-              <p className="label-overline">
-                Asset Preview / Generative Graphic
-              </p>
-            </div>
+            <SiteImage
+              src="/images/hero/hero-aliende-main.webp"
+              alt="Aliende deterministic architecture visualization"
+              fill
+              priority
+              placeholderLabel="Aliende Main Hero Asset"
+              imageClassName="transition-transform duration-700 hover:scale-105"
+            />
           </SectionReveal>
         </div>
       </section>
@@ -85,7 +87,9 @@ export default function HomePage() {
           <div key="4" className="font-heading font-bold text-xl tracking-tight">Finestra Ltd</div>,
         ]}
       />
-      
+
+      <IntegrationsMarqueeStrip />
+
       <section className="py-16 lg:py-24 bg-surface border-b border-border-subtle">
         <div className="container-premium">
           <div className="grid grid-cols-2 gap-y-12 gap-x-8 md:grid-cols-4 md:divide-x md:divide-border-subtle">
@@ -139,13 +143,9 @@ export default function HomePage() {
       {/* 5. Value Proposition */}
       <section className="section-padding container-premium">
         <SectionReveal>
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-32 items-center">
-            <div className="order-2 lg:order-1 relative aspect-square rounded-card bg-surface border border-border-subtle shadow-premium p-1 relative overflow-hidden flex items-center justify-center">
-               <div className="w-full h-full rounded-[12px] bg-background border border-dashed border-border-strong flex items-center justify-center">
-                <p className="label-overline text-text-muted">Value Visualization</p>
-               </div>
-            </div>
-            <div className="order-1 lg:order-2 space-y-10">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-32 items-start">
+            <AutomationSavingsCalculator className="order-2 lg:order-1 min-h-0 w-full" />
+            <div className="order-1 lg:order-2 space-y-10 lg:sticky lg:top-28">
               <h2 className="heading-2">Precision over noise.</h2>
               <p className="body-large">
                 While others focus on generic chatbot interfaces, we build headless, high-throughput engines that silently process millions of operational decisions.
@@ -254,17 +254,19 @@ export default function HomePage() {
         <div className="container-premium max-w-4xl mx-auto space-y-12">
           <SectionReveal>
             <h2 className="heading-1 text-white leading-[1.05]">
-               Ready to elevate your infrastructure?
+              Ready to elevate your infrastructure?
             </h2>
             <p className="body-large text-white/80 max-w-2xl mx-auto">
               Schedule a technical consultation to discuss integrating premium deterministic AI into your operational stack.
             </p>
             <div className="pt-6">
-              <Link href="/contact">
-                <PrimaryButton className="bg-white text-accent-deep hover:bg-surface-elevated hover:scale-105 transition-all px-10 py-5 h-auto text-base font-semibold shadow-2xl">
-                  Book Consultation
-                </PrimaryButton>
-              </Link>
+              <PrimaryLink
+                href="/contact"
+                magnetic
+                className="bg-white text-accent-deep hover:bg-surface-elevated px-10 py-5 text-base font-semibold shadow-2xl ring-1 ring-white/40"
+              >
+                Book Consultation
+              </PrimaryLink>
             </div>
           </SectionReveal>
         </div>

@@ -65,7 +65,7 @@ export function MarketplaceCard({
       <div className="p-6">
         <Badge variant="outline" className="mb-3">{category}</Badge>
         <div className="flex items-start justify-between gap-4">
-          <h3 className="font-heading text-base font-semibold tracking-tight text-text-primary leading-snug">
+          <h3 className="heading-card-title leading-snug">
             {title}
           </h3>
           {price && (

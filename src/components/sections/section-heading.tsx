@@ -31,11 +31,11 @@ export function SectionHeading({
       )}
       {...props}
     >
-      <h2 className="heading-2 mb-6 max-w-4xl text-balance">
+      <h2 className="heading-2 mb-5 max-w-4xl text-balance md:mb-6">
         {title}
       </h2>
       {subtitle && (
-        <p className="body-large max-w-2xl text-balance">
+        <p className="body-large mt-1 max-w-2xl text-balance">
           {subtitle}
         </p>
       )}

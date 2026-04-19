@@ -57,7 +57,7 @@ export function ServiceCard({
       )}
 
       {/* Content */}
-      <h3 className="font-heading text-lg font-semibold tracking-tight text-text-primary mb-3">
+      <h3 className="heading-card-title mb-3">
         {title}
       </h3>
       <p className="body-base mb-8 flex-1">{description}</p>

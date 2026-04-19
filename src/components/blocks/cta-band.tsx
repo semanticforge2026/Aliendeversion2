@@ -7,8 +7,7 @@
  *   - PrimaryButton within this section assumes high-contrast focus rings.
  */
 import { SectionReveal } from "@/components/sections/section-reveal";
-import { PrimaryButton } from "@/components/ui/button";
-import Link from "next/link";
+import { PrimaryLink } from "@/components/ui/primary-link";
 import { cn } from "@/lib/utils";
 
 interface CTABandProps {
@@ -44,13 +43,13 @@ export function CTABand({
               {body}
             </p>
             <div className="pt-4">
-              <Link href={buttonHref}>
-                <PrimaryButton 
-                  className="bg-white text-accent-deep hover:bg-surface-elevated hover:scale-105 active:scale-95 transition-all text-base px-8 py-4 h-auto shadow-xl"
-                >
-                  {buttonText}
-                </PrimaryButton>
-              </Link>
+              <PrimaryLink
+                href={buttonHref}
+                magnetic
+                className="bg-white text-accent-deep hover:bg-surface-elevated text-base px-8 py-4 h-auto shadow-xl ring-1 ring-white/35"
+              >
+                {buttonText}
+              </PrimaryLink>
             </div>
           </div>
         </SectionReveal>
